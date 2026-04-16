@@ -69,22 +69,6 @@ def plot_boxplot(sensor_a, sensor_b, output_file: str = "boxplot.png"):
     fig.savefig(output_file)
     plt.close(fig)
 
-# Intent: Generate data and write all three plots to PNG files.
-def main():
-    rng = create_rng()
-    timestamps, sensor_a, sensor_b = generate_sensor_data(rng)
-    fig, ax = plt.subplots()
-    plot_scatter(sensor_a, sensor_b, timestamps, ax)
-    fig.tight_layout()
-    fig.savefig("scatter_plot.png")
-    plt.close(fig)
-    plot_histograms(sensor_a, sensor_b)
-    plot_boxplot(sensor_a, sensor_b)
-
-if __name__ == "__main__":
-    main()
-
-
 # Create a function generate_data(seed) that returns sensor_a, sensor_b,
 # and timestamps arrays with the same parameters as in the notebook.
 # Use NumPy-style docstring with Parameters and Returns sections.
@@ -166,4 +150,31 @@ def plot_histogram(sensor_a, sensor_b, ax):
     ax.set_ylabel("Frequency")
     ax.set_title("Temperature Distribution of Sensor A and B")
     ax.legend()
+
+def main():
+    """Generate synthetic sensor data and render all plots in one figure.
+
+    The function creates a 1x3 subplot layout, draws the scatter,
+    histogram, and boxplot using existing Axes-based helpers, and saves
+    the figure as ``sensor_analysis.png`` at 150 DPI.
+
+    Returns
+    -------
+    None
+    """
+    rng = create_rng()
+    timestamps, sensor_a, sensor_b = generate_sensor_data(rng)
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
+    plot_histogram(sensor_a, sensor_b, axes[1])
+    plot_boxplot(sensor_a, sensor_b, axes[2])
+
+    fig.tight_layout()
+    fig.savefig("sensor_analysis.png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()
 
