@@ -73,9 +73,71 @@ def plot_boxplot(sensor_a, sensor_b, output_file: str = "boxplot.png"):
 def main():
     rng = create_rng()
     timestamps, sensor_a, sensor_b = generate_sensor_data(rng)
-    plot_scatter(timestamps, sensor_a, sensor_b)
+    fig, ax = plt.subplots()
+    plot_scatter(sensor_a, sensor_b, timestamps, ax)
+    fig.tight_layout()
+    fig.savefig("scatter_plot.png")
+    plt.close(fig)
     plot_histograms(sensor_a, sensor_b)
     plot_boxplot(sensor_a, sensor_b)
 
 if __name__ == "__main__":
     main()
+
+
+# Create a function generate_data(seed) that returns sensor_a, sensor_b,
+# and timestamps arrays with the same parameters as in the notebook.
+# Use NumPy-style docstring with Parameters and Returns sections.
+
+def generate_data(seed):
+    """Generate synthetic temperature sensor readings.
+
+    Parameters
+    ----------
+    seed : int
+        Random number generator seed for reproducibility.
+
+    Returns
+    -------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A in Celsius, shape (200,).
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B in Celsius, shape (200,).
+    timestamps : numpy.ndarray
+        Measurement timestamps in seconds, shape (200,).
+    """
+    rng = np.random.default_rng(seed=seed)
+    sensor_a = rng.normal(loc=25.0, scale=3.0, size=200)
+    sensor_b = rng.normal(loc=27.0, scale=4.5, size=200)
+    timestamps = rng.uniform(low=0.0, high=10.0, size=200)
+    return sensor_a, sensor_b, timestamps
+
+# Create plot_scatter(sensor_a, sensor_b, timestamps, ax) that draws
+# the scatter plot from the notebook onto the given Axes object.
+# NumPy-style docstring. Modifies ax in place, returns None.
+
+def plot_scatter(sensor_a, sensor_b, timestamps, ax):
+    """Draw the sensor temperature scatter plot on an existing Axes.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A in Celsius.
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B in Celsius.
+    timestamps : numpy.ndarray
+        Measurement timestamps in seconds.
+    ax : matplotlib.axes.Axes
+        Axes object to modify in place.
+
+    Returns
+    -------
+    None
+    """
+    ax.scatter(timestamps, sensor_a, color="blue", label="Sensor A")
+    ax.scatter(timestamps, sensor_b, color="orange", label="Sensor B")
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("Temperature (°C)")
+    ax.set_title("Sensor Temperature vs Time")
+    ax.legend()
+
