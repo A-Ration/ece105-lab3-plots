@@ -141,3 +141,29 @@ def plot_scatter(sensor_a, sensor_b, timestamps, ax):
     ax.set_title("Sensor Temperature vs Time")
     ax.legend()
 
+
+def plot_histogram(sensor_a, sensor_b, ax):
+    """Draw overlaid sensor temperature histograms on an existing Axes.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A in Celsius.
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B in Celsius.
+    ax : matplotlib.axes.Axes
+        Axes object to modify in place.
+
+    Returns
+    -------
+    None
+    """
+    ax.hist(sensor_a, bins=30, alpha=0.5, label="Sensor A")
+    ax.hist(sensor_b, bins=30, alpha=0.5, label="Sensor B")
+    ax.axvline(sensor_a.mean(), linestyle="dashed", linewidth=2, color="blue", label="Mean A")
+    ax.axvline(sensor_b.mean(), linestyle="dashed", linewidth=2, color="orange", label="Mean B")
+    ax.set_xlabel("Temperature (°C)")
+    ax.set_ylabel("Frequency")
+    ax.set_title("Temperature Distribution of Sensor A and B")
+    ax.legend()
+
