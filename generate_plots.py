@@ -57,17 +57,28 @@ def plot_histograms(sensor_a, sensor_b, output_file: str = "histogram_plot.png")
     plt.close(fig)
 
 # Intent: Create a side-by-side box plot comparing both sensors and mark the combined mean.
-def plot_boxplot(sensor_a, sensor_b, output_file: str = "boxplot.png"):
-    fig, ax = plt.subplots()
-    ax.boxplot([sensor_a, sensor_b], labels=["Sensor A", "Sensor B"])
+def plot_boxplot(sensor_a, sensor_b, ax):
+    """Draw a side-by-side box plot for Sensor A and Sensor B.
+
+    Parameters
+    ----------
+    sensor_a : numpy.ndarray
+        Temperature readings from sensor A in Celsius.
+    sensor_b : numpy.ndarray
+        Temperature readings from sensor B in Celsius.
+    ax : matplotlib.axes.Axes
+        Axes object to modify in place.
+
+    Returns
+    -------
+    None
+    """
+    ax.boxplot([sensor_a, sensor_b], tick_labels=["Sensor A", "Sensor B"])
     overall_mean = np.mean(np.concatenate([sensor_a, sensor_b]))
     ax.axhline(overall_mean, linestyle="dashed", linewidth=2, color="green", label="Overall Mean")
-    ax.set_ylabel("Temperature (°C)")
+    ax.set_ylabel("Temperature (deg C)")
     ax.set_title("Comparison of Sensor Temperature Distributions")
     ax.legend()
-    fig.tight_layout()
-    fig.savefig(output_file)
-    plt.close(fig)
 
 # Create a function generate_data(seed) that returns sensor_a, sensor_b,
 # and timestamps arrays with the same parameters as in the notebook.
@@ -152,11 +163,12 @@ def plot_histogram(sensor_a, sensor_b, ax):
     ax.legend()
 
 def main():
-    """Generate synthetic sensor data and render all plots in one figure.
+    """Generate synthetic sensor data and render all plots in a 2x2 grid.
 
-    The function creates a 1x3 subplot layout, draws the scatter,
-    histogram, and boxplot using existing Axes-based helpers, and saves
-    the figure as ``sensor_analysis.png`` at 150 DPI.
+    The function creates a 2x2 subplot layout, draws the scatter,
+    histogram, and boxplot using existing Axes-based helpers, and places
+    summary statistics in the fourth cell. Saves the figure as
+    ``sensor_analysis.png`` at 150 DPI.
 
     Returns
     -------
@@ -165,10 +177,33 @@ def main():
     rng = create_rng()
     timestamps, sensor_a, sensor_b = generate_sensor_data(rng)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-    plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
-    plot_histogram(sensor_a, sensor_b, axes[1])
-    plot_boxplot(sensor_a, sensor_b, axes[2])
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+    axes_flat = axes.flatten()
+
+    plot_scatter(sensor_a, sensor_b, timestamps, axes_flat[0])
+    plot_histogram(sensor_a, sensor_b, axes_flat[1])
+    plot_boxplot(sensor_a, sensor_b, axes_flat[2])
+
+    # Summary statistics in the fourth cell
+    ax_stats = axes_flat[3]
+    ax_stats.axis("off")
+    stats_text = (
+        f"Summary Statistics\n"
+        f"─" * 30 + "\n\n"
+        f"Sensor A:\n"
+        f"  Mean: {sensor_a.mean():.2f}°C\n"
+        f"  Std Dev: {sensor_a.std():.2f}°C\n"
+        f"  Min: {sensor_a.min():.2f}°C\n"
+        f"  Max: {sensor_a.max():.2f}°C\n\n"
+        f"Sensor B:\n"
+        f"  Mean: {sensor_b.mean():.2f}°C\n"
+        f"  Std Dev: {sensor_b.std():.2f}°C\n"
+        f"  Min: {sensor_b.min():.2f}°C\n"
+        f"  Max: {sensor_b.max():.2f}°C\n\n"
+        f"Time Range: {timestamps.min():.2f}–{timestamps.max():.2f} s"
+    )
+    ax_stats.text(0.1, 0.5, stats_text, fontsize=10, verticalalignment="center",
+                  family="monospace", bbox=dict(boxstyle="round", facecolor="wheat", alpha=0.5))
 
     fig.tight_layout()
     fig.savefig("sensor_analysis.png", dpi=150, bbox_inches="tight")
